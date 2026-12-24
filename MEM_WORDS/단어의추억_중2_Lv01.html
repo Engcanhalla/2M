@@ -1152,14 +1152,19 @@ const BYPASS_NAMES = ["sean"];
 function isBypassUser(){
   return BYPASS_NAMES.indexOf((state.student.name || "").trim().toLowerCase()) >= 0;
 }
-function advUnlocked(){ return !!state.basicThresholdPassed || isBypassUser(); }
+/* 이 세트는 심화단계를 항상 열어 둔다 — 기본 90% 달성 여부와 무관하게 진입 가능.
+   성취율 계산·표시와 청취 집계는 그대로 유지된다. */
+const ADV_ALWAYS_OPEN = true;
+function advUnlocked(){ return ADV_ALWAYS_OPEN || !!state.basicThresholdPassed || isBypassUser(); }
 function advDescText(){
+  if(ADV_ALWAYS_OPEN) return "콜로케이션 영작 + 예문 빈칸 채우기";
   if(isBypassUser()) return "🔑 테스트 모드 — 바로 진입 가능";
   return state.basicThresholdPassed ? "콜로케이션 영작 + 예문 빈칸 채우기" : "🔒 기본단계 90% 이상 달성 후 해금";
 }
 function advUnlockText(){
-  if(isBypassUser()) return "🔑 테스트 모드 해금";
   const p = basicAchievePct();
+  if(ADV_ALWAYS_OPEN) return "🔓 상시 개방" + (p == null ? "" : " · 성취율 " + p + "%");
+  if(isBypassUser()) return "🔑 테스트 모드 해금";
   if(state.basicThresholdPassed) return "🔓 해금" + (p == null ? "" : " · 성취율 " + p + "%");
   return p == null ? "🔒 기본단계 먼저 완료" : "🔒 현재 " + p + "% · 90% 필요";
 }
